@@ -1,21 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { loadState, summarize } from '@/lib/store'
 import { type Attempt } from '@/types'
 
-export default function ReviewQueue({ userId }: { userId: string }) {
+export default function ReviewQueue() {
   const [queue, setQueue] = useState<Attempt[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!userId) return
-    fetch(`/api/get-stats?userId=${userId}`)
-      .then(r => r.json())
-      .then(d => {
-        setQueue(d.reviewQueue || [])
-        setLoading(false)
-      })
-  }, [userId])
+    setQueue(summarize(loadState()).reviewQueue)
+    setLoading(false)
+  }, [])
 
   if (loading || queue.length === 0) return null
 

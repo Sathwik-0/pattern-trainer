@@ -3,15 +3,10 @@
 import { useEffect, useState } from 'react'
 import { ALL_PATTERNS, type Pattern } from '@/types'
 import PatternSelector from './PatternSelector'
+import { dailyChallenge, type Challenge } from '@/lib/dailyChallenge'
+import { saveAttempt } from '@/lib/store'
 
-interface Challenge {
-  id: string
-  challenge_date: string
-  problem_text: string
-  correct_pattern: string
-}
-
-export default function DailyChallenge({ userId }: { userId: string }) {
+export default function DailyChallenge() {
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [loading, setLoading] = useState(true)
   const [guess, setGuess] = useState<Pattern | null>(null)
@@ -23,12 +18,15 @@ export default function DailyChallenge({ userId }: { userId: string }) {
   const todayKey = `pt_daily_${new Date().toISOString().split('T')[0]}`
 
   useEffect(() => {
+    // The stored value is the guess, so a revisit shows the same verdict
     const done = localStorage.getItem(todayKey)
-    if (done) setRevealed(true)
+    if (done) {
+      setGuess(done as Pattern)
+      setRevealed(true)
+    }
 
-    fetch('/api/daily-challenge')
-      .then(r => r.json())
-      .then(d => { setChallenge(d); setLoading(false) })
+    setChallenge(dailyChallenge())
+    setLoading(false)
   }, [])
 
   async function handleReveal() {
@@ -47,25 +45,16 @@ export default function DailyChallenge({ userId }: { userId: string }) {
       const data = await res.json()
       setResult(data)
       setRevealed(true)
-      localStorage.setItem(todayKey, '1')
+      localStorage.setItem(todayKey, guess)
 
       const isCorrect = guess === challenge.correct_pattern
-      await fetch('/api/save-attempt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          problemText: challenge.problem_text,
-          correctPattern: challenge.correct_pattern,
-          guessedPattern: guess,
-          confidence,
-          isCorrect,
-          signals: data.signals || [],
-          explanation: data.why,
-          guessExplanation: data.guessExplanation,
-          similarProblems: data.similar || [],
-          difficulty: data.difficulty,
-        }),
+      saveAttempt({
+        problemText: challenge.problem_text,
+        correctPattern: challenge.correct_pattern,
+        guessedPattern: guess,
+        confidence,
+        isCorrect,
+        explanation: data.why ?? '',
       })
     } finally {
       setAnalyzing(false)

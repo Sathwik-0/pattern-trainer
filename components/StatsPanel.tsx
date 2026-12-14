@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { loadState, summarize } from '@/lib/store'
 import { MASTERY_LABELS, MASTERY_COLORS, type PatternStat, type ConfusionEntry } from '@/types'
 
 interface StatsData {
@@ -9,16 +10,14 @@ interface StatsData {
   streak: { current_streak: number; longest_streak: number; last_active_date: string } | null
 }
 
-export default function StatsPanel({ userId }: { userId: string }) {
+export default function StatsPanel() {
   const [data, setData] = useState<StatsData | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!userId) return
-    fetch(`/api/get-stats?userId=${userId}`)
-      .then(r => r.json())
-      .then(d => { setData(d); setLoading(false) })
-  }, [userId])
+    setData(summarize(loadState()))
+    setLoading(false)
+  }, [])
 
   if (loading) return (
     <div className="panel p-6 text-center font-mono text-sm text-gray-600 animate-pulse-slow">

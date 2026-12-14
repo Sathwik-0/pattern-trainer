@@ -1,7 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getSupabase } from '@/lib/supabase'
-
-export const dynamic = 'force-dynamic'
+const DAY_MS = 86_400_000
 
 const DAILY_PROBLEMS = [
   { problem_text: "Given an array of integers nums and an integer k, return the number of contiguous subarrays where the product of all the elements in the subarray is strictly less than k.", correct_pattern: "Sliding Window" },
@@ -16,26 +13,18 @@ const DAILY_PROBLEMS = [
   { problem_text: "You have a list of points in the plane. Find the k closest points to the origin.", correct_pattern: "Heap/Priority Queue" },
 ]
 
-export async function GET(req: NextRequest) {
-  const supabase = getSupabase()
-  const today = new Date().toISOString().split('T')[0]
+export interface Challenge {
+  challenge_date: string
+  problem_text: string
+  correct_pattern: string
+}
 
-  const { data: existing } = await supabase
-    .from('daily_challenges')
-    .select('*')
-    .eq('challenge_date', today)
-    .single()
-
-  if (existing) return NextResponse.json(existing)
-
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000)
-  const pick = DAILY_PROBLEMS[dayOfYear % DAILY_PROBLEMS.length]
-
-  const { data: created } = await supabase
-    .from('daily_challenges')
-    .insert({ challenge_date: today, ...pick })
-    .select()
-    .single()
-
-  return NextResponse.json(created)
+// Picked from the UTC date, so it is the same all day and needs no database
+export function dailyChallenge(now: Date = new Date()): Challenge {
+  const startOfYear = Date.UTC(now.getUTCFullYear(), 0, 0)
+  const dayOfYear = Math.floor((now.getTime() - startOfYear) / DAY_MS)
+  return {
+    challenge_date: now.toISOString().split('T')[0],
+    ...DAILY_PROBLEMS[dayOfYear % DAILY_PROBLEMS.length],
+  }
 }

@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { getUserId } from '@/lib/userId'
+import { useState } from 'react'
+import { saveAttempt } from '@/lib/store'
 import { ALL_PATTERNS, type Pattern, type AnalysisResult } from '@/types'
 import PatternSelector from '@/components/PatternSelector'
 import ResultPanel from '@/components/ResultPanel'
@@ -23,12 +23,7 @@ export default function Home() {
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [error, setError] = useState('')
   const [guessMode, setGuessMode] = useState(true)
-  const [userId, setUserId] = useState('')
   const [saved, setSaved] = useState(false)
-
-  useEffect(() => {
-    setUserId(getUserId())
-  }, [])
 
   async function handleAnalyze() {
     if (!problemText.trim()) return
@@ -51,24 +46,14 @@ export default function Home() {
 
       // Auto-save
       const isCorrect = userGuess ? userGuess === data.pattern : null
-      const saveRes = await fetch('/api/save-attempt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          problemText,
-          correctPattern: data.pattern,
-          guessedPattern: userGuess,
-          confidence: userGuess ? confidence : null,
-          isCorrect,
-          signals: data.signals,
-          explanation: data.why,
-          guessExplanation: data.guessExplanation,
-          similarProblems: data.similar,
-          difficulty: data.difficulty,
-        }),
-      })
-      setSaved(saveRes.ok)
+      setSaved(saveAttempt({
+        problemText,
+        correctPattern: data.pattern,
+        guessedPattern: userGuess,
+        confidence: userGuess ? confidence : null,
+        isCorrect,
+        explanation: data.why,
+      }))
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Something went wrong')
     } finally {
@@ -218,8 +203,8 @@ export default function Home() {
               </h1>
               <p className="text-sm text-gray-500 font-mono">weakness analysis + pattern mastery</p>
             </div>
-            <ReviewQueue userId={userId} />
-            <StatsPanel userId={userId} />
+            <ReviewQueue />
+            <StatsPanel />
           </div>
         )}
 
@@ -231,7 +216,7 @@ export default function Home() {
               </h1>
               <p className="text-sm text-gray-500 font-mono">one problem every day. keep the streak alive.</p>
             </div>
-            <DailyChallenge userId={userId} />
+            <DailyChallenge />
           </div>
         )}
 
