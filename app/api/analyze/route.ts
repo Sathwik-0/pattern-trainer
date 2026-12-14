@@ -95,13 +95,17 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
+        reasoning_effort: 'low',
+        include_reasoning: false,
+        response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userContent },
         ],
         temperature: 0.15,
-        max_tokens: 3000,
+        // Reasoning counts against this; prompt + limit must stay under the free tier's 8K tokens/min
+        max_completion_tokens: 6000,
       }),
     })
 

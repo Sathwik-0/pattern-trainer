@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { getSupabase } from '@/lib/supabase'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+export const dynamic = 'force-dynamic'
 
 const DAILY_PROBLEMS = [
   { problem_text: "Given an array of integers nums and an integer k, return the number of contiguous subarrays where the product of all the elements in the subarray is strictly less than k.", correct_pattern: "Sliding Window" },
@@ -20,6 +17,7 @@ const DAILY_PROBLEMS = [
 ]
 
 export async function GET(req: NextRequest) {
+  const supabase = getSupabase()
   const today = new Date().toISOString().split('T')[0]
 
   const { data: existing } = await supabase

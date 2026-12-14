@@ -51,7 +51,7 @@ export default function Home() {
 
       // Auto-save
       const isCorrect = userGuess ? userGuess === data.pattern : null
-      await fetch('/api/save-attempt', {
+      const saveRes = await fetch('/api/save-attempt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -68,7 +68,7 @@ export default function Home() {
           difficulty: data.difficulty,
         }),
       })
-      setSaved(true)
+      setSaved(saveRes.ok)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Something went wrong')
     } finally {
