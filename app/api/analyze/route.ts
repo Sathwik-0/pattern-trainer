@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { ANALYSIS_SCHEMA } from '@/lib/analysisSchema'
 
 const SYSTEM_PROMPT = `You are a principal engineer at a top-tier tech company (think Google, Meta, Jane Street) who has conducted 500+ technical interviews. You have an almost obsessive eye for problem decomposition, and you've seen every trick candidates try to bluff their way through. Your job is to analyze a LeetCode problem and return deep, actionable, non-generic insights — the kind of thing a great senior engineer mentor would tell you in private after a mock interview.
 
@@ -98,7 +99,10 @@ export async function POST(req: NextRequest) {
         model: 'openai/gpt-oss-120b',
         reasoning_effort: 'low',
         include_reasoning: false,
-        response_format: { type: 'json_object' },
+        response_format: {
+          type: 'json_schema',
+          json_schema: { name: 'analysis', strict: true, schema: ANALYSIS_SCHEMA },
+        },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userContent },

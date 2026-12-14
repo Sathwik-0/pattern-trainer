@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsc -p tsconfig.test.json && node --test .test-build/test/store.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/test/store.test.js .test-build/test/analysisSchema.test.js"
   },
   "dependencies": {
     "next": "14.2.29",
